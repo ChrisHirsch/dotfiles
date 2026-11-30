@@ -617,15 +617,6 @@ macos_settings() {
   logger "Configuring Dock..."
   ~/dotfiles/macos/dock.sh
 
-  ask "Use AeroSpace for window management instead of Rectangle and native desktops?"
-  if [ $? -eq 1 ]; then
-    logger "Configuring AeroSpace..."
-    ~/dotfiles/macos/aerospace.sh
-    logger "Configuring keyboard shortcuts..."
-    WINDOW_MANAGER=aerospace ~/dotfiles/macos/shortcuts.sh
-    return
-  fi
-
   logger "Configuring keyboard shortcuts..."
   ~/dotfiles/macos/shortcuts.sh
 
