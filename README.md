@@ -61,7 +61,7 @@ Some files hold settings for one machine and stay out of this repo. Before runni
 During the install script:
 
 - after `brew bundle`, the script signs in to 1Password if needed (Touch ID with the app's CLI integration, or your password for an account added with `op account add`), then asks which site document to use
-- the macOS step shows hidden files in Finder, makes held keys repeat, rebuilds the Dock, and sets the system keyboard shortcuts
+- the macOS step applies the system preferences in `macos/defaults.sh` (hidden files and extensions in Finder, fast key repeat with no accent menu, reversed scrolling, dark mode, no smart quotes or autocorrect, screenshots to `~/Downloads`, a 24 hour clock), rebuilds the Dock, fixes the Mission Control settings that would otherwise reorder spaces or stack windows by app, and sets the system keyboard shortcuts
 - the keyboard shortcuts step waits while you add 9 desktops in Mission Control, sets Cmd-1..9 to switch between them, and stages `rectangle/RectangleConfig.json` for Rectangle to import on its next launch
 
 Log out and back in afterwards so every setting takes effect.
