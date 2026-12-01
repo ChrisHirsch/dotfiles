@@ -36,6 +36,18 @@ defaults write com.apple.dock autohide -bool true
 defaults write com.apple.dock orientation -string left
 defaults write com.apple.dock magnification -bool true
 
+# Mission Control (System Settings > Desktop & Dock > Mission Control). Spaces
+# keep the order they were created in, so Cmd-1..9 always reach the same one,
+# and each window shows separately instead of stacked under its app.
+echo "Setting Mission Control preferences..."
+defaults write com.apple.dock mru-spaces -bool false
+defaults write com.apple.dock expose-group-apps -bool false
+
+# "Displays have separate Spaces" is on, which this key inverts. Takes effect
+# after logging out.
+defaults write com.apple.spaces spans-displays -bool false
+killall SystemUIServer
+
 echo "Rebuilding Dock items..."
 dockutil --remove all --no-restart
 for app in "${apps[@]}"; do
