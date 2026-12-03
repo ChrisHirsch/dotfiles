@@ -87,6 +87,14 @@ create_symlinks() {
   mkdir -p ~/.cursor
   ln -sfn ~/dotfiles/ai/rules ~/.cursor/rules
   ln -sfn ~/dotfiles/ai/skills ~/.cursor/skills
+  if [ "$machine" = Mac ]; then
+    vscode_user=~/Library/"Application Support"/Code/User
+  else
+    vscode_user=~/.config/Code/User
+  fi
+  mkdir -p "$vscode_user"
+  ln -sf ~/dotfiles/vscode/settings.json "$vscode_user/settings.json"
+  ln -sf ~/dotfiles/vscode/keybindings.json "$vscode_user/keybindings.json"
   mkdir -p ~/.local/bin
   for script in ~/dotfiles/bin/*; do
     ln -sf "$script" ~/.local/bin/
@@ -524,6 +532,9 @@ gitinstall() {
   else
     logger "Local Git config already installed..."
   fi
+
+  # Guards this public repo against work and machine details
+  git -C ~/dotfiles config core.hooksPath git/hooks
 
   # gh rewrites its config.yml, so set options instead of linking the file
   if command -v gh > /dev/null; then
