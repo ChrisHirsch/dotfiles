@@ -176,6 +176,8 @@ brew "opentofu"
 brew "pandoc"
 brew "packer"
 brew "pdf2svg"
+# Installs the Postgres cli
+brew "pgcli"
 # Python virtual envs for humans
 brew "pipenv"
 # Python Package Manager
