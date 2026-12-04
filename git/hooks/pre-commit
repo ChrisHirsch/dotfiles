@@ -1,0 +1,32 @@
+#!/bin/bash
+# Blocks commits that add work or machine details to this public repo.
+# ~/.dotfiles-private-patterns adds more patterns (one extended regex per
+# line, # for comments) and stays out of the repo; list it in a site's
+# SITE_FILES to create it from 1Password.
+
+patterns=(
+  '"snyk\.'          # Snyk writes org IDs, trusted folders, and paths here
+  '/Users/[^/"]+/'   # home-directory paths; use ~ or $HOME
+)
+private=~/.dotfiles-private-patterns
+if [ -f "$private" ]; then
+  while IFS= read -r line; do
+    line=${line%%#*}
+    line=${line#"${line%%[![:space:]]*}"}
+    line=${line%"${line##*[![:space:]]}"}
+    [ -n "$line" ] && patterns+=("$line")
+  done < "$private"
+fi
+
+# This file holds the patterns, so it is skipped
+added=$(git diff --cached -U0 --no-color -- . ':!git/hooks/pre-commit' | grep -v '^+++' | grep '^+')
+fail=0
+for p in "${patterns[@]}"; do
+  if matches=$(grep -iE -- "$p" <<< "$added"); then
+    echo "pre-commit: staged lines match '$p':" >&2
+    sed 's/^/  /' <<< "$matches" >&2
+    fail=1
+  fi
+done
+[ $fail = 0 ] || echo "pre-commit: remove them, or commit with --no-verify if they belong" >&2
+exit $fail

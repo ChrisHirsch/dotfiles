@@ -115,24 +115,11 @@ and validate its working again by opening a new Ghostty window with no errors.
 
 The macOS step of the install script turns off press-and-hold accents (`ApplePressAndHoldEnabled`) in `macos/defaults.sh`, so held keys repeat in vi mode.
 
-### Enabling Sync
+### Settings
 
-#### Settings Sync Plugin is now DEPRECATED
+`vscode/settings.json` and `vscode/keybindings.json` are linked into VS Code's user folder (`~/Library/Application Support/Code/User` on macOS, `~/.config/Code/User` on Linux), so changes made in VS Code show up as git diffs here. The repo is public: keep work-specific settings, such as Snyk folders or per-project env vars, in that project's `.vscode/settings.json`.
 
-Add the Settings Sync plugin by Shan Khan and then login to Git. Select the Gist and then do Shift+Option+D (or Shift+Alt+D) to download and sync
-
-Ensure that 
-```
-Select Command "Sync : Advanced Options > Toggle Auto-Upload on Settings Change" command to Turn ON 
-```
-
-is ENABLED by Shift+Cmd+P and then Sync: Advanced Options > Toggle Auto-Upload on Settings Change (You may have to toggle it depending on it's current default but definitely make sure it's ON)
-
-#### MS Sync 
-
-Unfortunately the Settings Sync that worked perfect with Git and Gists and was private is no longer. So now we get to expose everything to MS to sync. Progress!
-
-To enable the built in Settings Sync, click on the Gear in the lower left, Backup and Sync Settings, Sign in to GitHub (if this is personal or you wish to sync to a SPECIFIC GitHub, make sure you're logged in there first. It won't ask for credentials). You can also sync from your personal settings by signing into the personal, get everything synced, sign out and then sign in with your other account and sync there. Obviously that's a one-shot but at least you get all your plugins, etc. 
+If you use VS Code's built-in Settings Sync, turn off Settings and Keybindings in it so it doesn't fight the links.
 
 ### Git
 
