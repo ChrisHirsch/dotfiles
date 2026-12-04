@@ -583,7 +583,7 @@ editors() {
   # Retired VS Code extensions to remove from every machine; the Brewfile installs the rest
   local ext
   if command -v code > /dev/null; then
-    for ext in codeium.codeium; do
+    for ext in codeium.codeium naco-siren.gradle-language robocorp.robotframework-lsp; do
       if code --list-extensions | grep -qixF "$ext"; then
         logger "Uninstalling retired VS Code extension $ext..."
         code --uninstall-extension "$ext"
