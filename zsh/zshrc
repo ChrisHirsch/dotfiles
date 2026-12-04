@@ -355,6 +355,8 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
 # override the default config of MacOS: ~/Library/Application\ Support/lazygit/config.yml
 export XDG_CONFIG_HOME="$HOME/.config"
+# Colima's default home; without this, XDG_CONFIG_HOME makes it warn on every command
+export COLIMA_HOME="$HOME/.colima"
 
 # Because MS sucks so bad and wants all your personal data
 # Don't allow GitHub to track your cli usage
