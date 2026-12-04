@@ -7,6 +7,8 @@
 patterns=(
   '"snyk\.'          # Snyk writes org IDs, trusted folders, and paths here
   '/Users/[^/"]+/'   # home-directory paths; use ~ or $HOME
+  # Secrets set to a literal value; op:// references and $VARS pass
+  '(token|passw(or)?d|secret|api[_-]?key)"?[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9+/_.-]{8,}'
 )
 private=~/.dotfiles-private-patterns
 if [ -f "$private" ]; then

@@ -121,6 +121,10 @@ The macOS step of the install script turns off press-and-hold accents (`ApplePre
 
 If you use VS Code's built-in Settings Sync, turn off Settings and Keybindings in it so it doesn't fight the links.
 
+### Extensions
+
+Extensions are `vscode` entries in the `Brewfile`, so `brew bundle` installs them. List the current ones with `code --list-extensions`. To retire one everywhere, remove it from the `Brewfile` and add it to the uninstall list in the `editors` step of `install/install.sh`; the next install run removes it.
+
 ### Git
 
 For the most part, git is ready to go from the installer. Settings for one site, like your work email, credential helpers, and commit signing, go in `~/.gitconfig.user`. Keep it in 1Password and list it in the site's `SITE_FILES` (for example `acme_gitconfig:~/.gitconfig.user`) so the installer creates it; without one, the installer asks for your email and writes a minimal file. For example:
