@@ -579,6 +579,17 @@ editors() {
     # VSCodium
     # defaults write com.visualstudio.code.oss ApplePressAndHoldEnabled -bool false
   fi
+
+  # Retired VS Code extensions to remove from every machine; the Brewfile installs the rest
+  local ext
+  if command -v code > /dev/null; then
+    for ext in codeium.codeium; do
+      if code --list-extensions | grep -qixF "$ext"; then
+        logger "Uninstalling retired VS Code extension $ext..."
+        code --uninstall-extension "$ext"
+      fi
+    done
+  fi
   }
 
 
