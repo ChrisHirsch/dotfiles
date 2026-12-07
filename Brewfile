@@ -104,6 +104,8 @@ cask "git-credential-manager"
 brew "git-filter-repo"
 brew "git-lfs"
 brew "gnu-getopt"
+# Signs git commits; pinentry-mac asks for the passphrase in a macOS dialog
+brew "gnupg"
 # Similar to htop but more details
 brew "glances"
 # Graphical Ping
@@ -178,6 +180,7 @@ brew "packer"
 brew "pdf2svg"
 # Installs the Postgres cli
 brew "pgcli"
+brew "pinentry-mac"
 # Python virtual envs for humans
 brew "pipenv"
 # Python Package Manager

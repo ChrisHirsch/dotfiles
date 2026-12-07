@@ -536,6 +536,19 @@ gitinstall() {
   # Guards this public repo against work and machine details
   git -C ~/dotfiles config core.hooksPath git/hooks
 
+  # gpg's default pinentry draws in the terminal, which breaks signing from GUIs and other tools
+  if [ "${machine}" == 'Mac' ] && command -v brew > /dev/null && [ -x "$(brew --prefix)/bin/pinentry-mac" ]; then
+    mkdir -p ~/.gnupg && chmod 700 ~/.gnupg
+    if grep -qs '^pinentry-program' ~/.gnupg/gpg-agent.conf; then
+      logger "gpg-agent pinentry already configured..."
+    else
+      logger "Setting gpg-agent to ask for passphrases with pinentry-mac..."
+      echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
+      chmod 600 ~/.gnupg/gpg-agent.conf
+      gpgconf --kill gpg-agent 2> /dev/null
+    fi
+  fi
+
   # gh rewrites its config.yml, so set options instead of linking the file
   if command -v gh > /dev/null; then
     logger "Setting gh options..."
