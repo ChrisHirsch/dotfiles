@@ -19,6 +19,9 @@ PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claud
 ONEPASSWORD_CASKS=${ONEPASSWORD_CASKS-"1password 1password-cli"}
 # Apps installed outside Homebrew, removed with their data by bundle ID
 PERSONAL_APPS=${PERSONAL_APPS-"Scribe"}
+# Hand-made credential and config files that logging in again doesn't recreate.
+# The backup check flags any that SITE_FILES doesn't create from 1Password.
+SITE_FILE_CANDIDATES=${SITE_FILE_CANDIDATES-"$HOME/.netrc $HOME/.npmrc $HOME/.m2/settings.xml $HOME/.aws/config $HOME/.databrickscfg $HOME/.mark.toml"}
 
 MODE=dry-run
 [ "$1" = --remove ] && MODE=remove
@@ -150,24 +153,30 @@ ssh_private_keys() {
   done
 }
 
+# True when SITE_FILES creates $1 from 1Password
+in_site_files() {
+  local entry dest
+  for entry in $(site_var SITE_FILES); do
+    dest=${entry#*:}
+    [ "${dest/#\~/$HOME}" = "$1" ] && return 0
+  done
+  return 1
+}
+
 # 1Password holds a key when its agent offers it or SITE_FILES creates it
 ssh_key_backed_up() {
-  local key=$1 fp entry dest
+  local key=$1 fp
   fp=$(ssh-keygen -lf "$key.pub" 2>/dev/null || ssh-keygen -lf "$key" 2>/dev/null)
   fp=$(awk '{print $2}' <<< "$fp")
   if [ -n "$fp" ] && [ -S ~/.1password/agent.sock ] \
     && SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -l 2>/dev/null | grep -qF "$fp"; then
     return 0
   fi
-  for entry in $(site_var SITE_FILES); do
-    dest=${entry#*:}
-    [ "${dest/#\~/$HOME}" = "$key" ] && return 0
-  done
-  return 1
+  in_site_files "$key"
 }
 
 backup_checks() {
-  local key repo vault n why reasons
+  local key f repo vault n why reasons
 
   bold "2. Backup checks"
 
@@ -180,6 +189,19 @@ backup_checks() {
       note "  BACKUP   $(short "$key"): op document create $(short "$key") --title <name> --vault <vault>"
     fi
   done < <(ssh_private_keys)
+
+  echo "  Credential and config files"
+  n=0
+  for f in $SITE_FILE_CANDIDATES; do
+    [ -f "$f" ] || continue
+    n=$((n + 1))
+    if in_site_files "$f"; then
+      note "  ok       $(short "$f") is created from 1Password (SITE_FILES)"
+    else
+      note "  BACKUP   $(short "$f"): replace its secrets with op:// references, op document create it, and add it to SITE_FILES"
+    fi
+  done
+  [ $n -eq 0 ] && note "  ok       none found"
 
   echo "  GPG"
   n=$(gpg --list-secret-keys --with-colons 2>/dev/null | grep -c '^sec')
@@ -301,7 +323,8 @@ removal() {
 
   group "Credentials and site files" "Cloud logins, tokens, and the files created from 1Password"
   for p in ~/.aws ~/.config/gcloud ~/.kube ~/.azure ~/.config/gh ~/.netrc ~/.npmrc \
-    ~/.docker/config.json ~/.config/op ~/.gitconfig.user ~/.git-credentials ~/.config/1Password; do
+    ~/.docker/config.json ~/.config/op ~/.gitconfig.user ~/.git-credentials ~/.config/1Password \
+    $SITE_FILE_CANDIDATES; do
     add_path "$p"
   done
   for entry in $(site_var SITE_FILES); do
