@@ -60,9 +60,9 @@ Some files hold settings for one machine and stay out of this repo. Before runni
 
 During the install script:
 
-- after `brew bundle`, the script signs in to 1Password if needed (Touch ID with the app's CLI integration, or your password for an account added with `op account add`), then asks which site document to use
-- the macOS step applies the system preferences in `macos/defaults.sh` (hidden files and extensions in Finder, fast key repeat with no accent menu, reversed scrolling, dark mode, no smart quotes or autocorrect, screenshots to `~/Downloads`, a 24 hour clock), rebuilds the Dock, fixes the Mission Control settings that would otherwise reorder spaces or stack windows by app, and sets the system keyboard shortcuts
-- the keyboard shortcuts step waits while you add 9 desktops in Mission Control, sets Cmd-1..9 to switch between them, and stages `rectangle/RectangleConfig.json` for Rectangle to import on its next launch
+* after `brew bundle`, the script signs in to 1Password if needed (Touch ID with the app's CLI integration, or your password for an account added with `op account add`), then asks which site document to use
+* the macOS step applies the system preferences in `macos/defaults.sh` (hidden files and extensions in Finder, fast key repeat with no accent menu, reversed scrolling, dark mode, no smart quotes or autocorrect, screenshots to `~/Downloads`, a 24 hour clock), rebuilds the Dock, fixes the Mission Control settings that would otherwise reorder spaces or stack windows by app, and sets the system keyboard shortcuts
+* the keyboard shortcuts step waits while you add 9 desktops in Mission Control, sets Cmd-1..9 to switch between them, and stages `rectangle/RectangleConfig.json` for Rectangle to import on its next launch
 
 Log out and back in afterwards so every setting takes effect.
 
@@ -153,8 +153,8 @@ This will override any more general config in ~/.gitconfig
 
 `bin/pr-state-record` and `bin/pr-status` keep track of the pull requests you open, grouped by ticket.
 
-- `pr-state-record <pr-url> [--ticket ABC-1234] [--title "Ticket title"] [--desc "Row description"]` records a PR in `~/.local/state/pr/<TICKET>.md`, one file per ticket and one table row per PR. Re-running it for the same PR updates the row.
-- `pr-status` shows the review and merge status of every open PR, from one GitHub GraphQL query. Open PRs carry badges for draft, merge conflicts, behind base, CI failing or pending, and unresolved review threads. `--comments` lists each unresolved thread under its PR. `pr-status --all` includes merged and closed PRs, and `--since YYYY-MM-DD` includes those merged or closed on or after the date. `--markdown` prints "Merged / closed" and "Open" sections without colors, with the unresolved threads, for pasting into notes such as a standup; ticket keys matching `PR_TICKET_PATTERN` become Obsidian `[[wikilinks]]`. Each run refreshes the state files and moves a ticket's file to `~/.local/state/pr/archive/` once all its PRs are merged or closed and the newest one closed more than `PR_EXPIRE_DAYS` (default 14) days ago.
+* `pr-state-record <pr-url> [--ticket ABC-1234] [--title "Ticket title"] [--desc "Row description"]` records a PR in `~/.local/state/pr/<TICKET>.md`, one file per ticket and one table row per PR. Re-running it for the same PR updates the row.
+* `pr-status` shows the review and merge status of every open PR, from one GitHub GraphQL query. Open PRs carry badges for draft, merge conflicts, behind base, CI failing or pending, and unresolved review threads. `--comments` lists each unresolved thread under its PR. `pr-status --all` includes merged and closed PRs, and `--since YYYY-MM-DD` includes those merged or closed on or after the date. `--markdown` prints "Merged / closed" and "Open" sections without colors, with the unresolved threads, for pasting into notes such as a standup; ticket keys matching `PR_TICKET_PATTERN` become Obsidian `[[wikilinks]]`. Each run refreshes the state files and moves a ticket's file to `~/.local/state/pr/archive/` once all its PRs are merged or closed and the newest one closed more than `PR_EXPIRE_DAYS` (default 14) days ago.
 
 The ticket settings live in `~/.site` (see [Site settings](#site-settings-site)). Without `PR_TICKET_PATTERN`, PRs go to the `housekeeping` ticket unless you pass `--ticket`.
 
@@ -183,10 +183,10 @@ Add a vendor by editing `AGENT_PATTERNS` at the top of the script. Each line is 
 
 The `claude_config` step of the install script sets up `~/.claude`:
 
-- `~/.claude/CLAUDE.md` is a local file on each machine. The installer adds an import of the shared rules in `ai/claude/CLAUDE.md`, plus one import for each private repo. Notes for one machine only can go directly in this file.
-- Each skill in `ai/skills/` is linked into `~/.claude/skills/`, alongside any skills already there.
-- Private config (the Obsidian vault map, company-specific workflows, private skills) lives in a private repo such as `ai-private`. List its path in `CLAUDE_EXTRA_DIRS`; the installer imports the repo's `claude/CLAUDE.md` and links its `skills/`, `commands/`, and `agents/`. It warns when `CLAUDE_EXTRA_DIRS` is unset; set it to `""` on a machine without private config.
-- The shared rules keep project plans, notes, and proofs in the Obsidian vault at `$OBSIDIAN_VAULT`, and working files in a `tmp/` folder at the project root, which `git/gitignore_global` ignores in every repo.
+* `~/.claude/CLAUDE.md` is a local file on each machine. The installer adds an import of the shared rules in `ai/claude/CLAUDE.md`, plus one import for each private repo. Notes for one machine only can go directly in this file.
+* Each skill in `ai/skills/` is linked into `~/.claude/skills/`, alongside any skills already there.
+* Private config (the Obsidian vault map, company-specific workflows, private skills) lives in a private repo such as `ai-private`. List its path in `CLAUDE_EXTRA_DIRS`; the installer imports the repo's `claude/CLAUDE.md` and links its `skills/`, `commands/`, and `agents/`. It warns when `CLAUDE_EXTRA_DIRS` is unset; set it to `""` on a machine without private config.
+* The shared rules keep project plans, notes, and proofs in the Obsidian vault at `$OBSIDIAN_VAULT`, and working files in a `tmp/` folder at the project root, which `git/gitignore_global` ignores in every repo.
 
 ### Site settings (`~/.site`)
 
@@ -235,7 +235,7 @@ SSH keys live in 1Password as SSH Key items, named owner first (`acme_id_ed25519
 
 Each site adds its own pieces through `SITE_FILES`:
 
-- `~/.config/1Password/ssh/agent.toml` lists the keys the agent offers on that machine. Without it, the agent offers only keys in the Personal (Private) vault. Missing items are skipped silently.
+* `~/.config/1Password/ssh/agent.toml` lists the keys the agent offers on that machine. Without it, the agent offers only keys in the Personal (Private) vault. Missing items are skipped silently.
 
   ```toml
   [[ssh-keys]]
@@ -243,6 +243,6 @@ Each site adds its own pieces through `SITE_FILES`:
   vault = "Clients"
   ```
 
-- Files in `~/.ssh/config.d/` hold host entries, one file per site (`acme_ssh_config:~/.ssh/config.d/acme`). `ssh/config` includes them all, so the public config holds no hosts.
+* Files in `~/.ssh/config.d/` hold host entries, one file per site (`acme_ssh_config:~/.ssh/config.d/acme`). `ssh/config` includes them all, so the public config holds no hosts.
 
 Check what the agent offers with `SSH_AUTH_SOCK=~/.1password/agent.sock ssh-add -l`, and which agent a host uses with `ssh -G <host> | grep identityagent`.

@@ -1,0 +1,6 @@
+# One line per paragraph keeps prose diffs readable, so no line length limit
+MD013: false
+
+# Asterisk bullets throughout
+MD004:
+  style: asterisk

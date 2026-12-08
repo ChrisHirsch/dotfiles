@@ -25,7 +25,6 @@ set_os_vars() {
       Linux*)     machine=Linux
                   alias_file=~/.bashrc
                   bash_profile_file=~/.bashrc
-                  functions_file=~/.functions
                   if [ -n "$(command -v yum)" ]  ; then
                     pkg_mgr=${pkg_mgr:-yum}
                     # Enable epel
@@ -37,7 +36,6 @@ set_os_vars() {
                   ;;
       Darwin*)    machine=Mac
                   alias_file=~/.aliases
-                  functions_file=~/.functions
                   bash_profile_file=~/.bash_profile
                   ;;
       CYGWIN*)    machine=Cygwin;;
@@ -308,7 +306,7 @@ oh_my_zsh() {
 
   # Need to explicitly git clone the zsh-completions (plugins no longer work)
   # https://github.com/zsh-users/zsh-completions/issues/603
-  git clone https://github.com/zsh-users/zsh-completions ${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions
+  git clone https://github.com/zsh-users/zsh-completions "${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins/zsh-completions"
   if [ -d ~/.oh-my-zsh/custom/plugins/pnpm ]; then
     logger "pnpm plugin already cloned..updating..."
     cd ~/.oh-my-zsh/custom/plugins/pnpm 
@@ -316,7 +314,7 @@ oh_my_zsh() {
     cd -
   else
     logger "Cloning pnpm plugin..."
-    git clone --depth=1 https://github.com/ntnyq/omz-plugin-pnpm.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/pnpm
+    git clone --depth=1 https://github.com/ntnyq/omz-plugin-pnpm.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/pnpm"
   fi
   if [ -d ~/.oh-my-zsh/custom/plugins/zsh-autosuggestions ]; then
     logger "zsh-autosuggestions plugin already cloned..updating..."
@@ -325,7 +323,7 @@ oh_my_zsh() {
     cd -
   else
     logger "Cloning zsh-autosuggestions plugin..."
-    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+    git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
   fi
 
   fix_compaudit
@@ -418,8 +416,8 @@ install_mac_packages() {
 
 install_linux_packages(){
   logger "Installing core linux packages..."
-  < ~/dotfiles/linux_packages xargs sudo ${pkg_mgr} install -y
-  linux_1password_repo && sudo ${pkg_mgr} install -y 1password-cli
+  < ~/dotfiles/linux_packages xargs sudo "${pkg_mgr}" install -y
+  linux_1password_repo && sudo "${pkg_mgr}" install -y 1password-cli
 
   ask "Do you want to install linux desktop packages?"
   linux_desktop_packages=$?
@@ -435,9 +433,9 @@ install_linux_packages(){
 }
 
 install_packages() {
-  if [ ${machine} == 'Mac' ] ; then
+  if [ "${machine}" == 'Mac' ] ; then
     install_mac_packages
-  elif [ ${machine} == 'Linux' ] ; then
+  elif [ "${machine}" == 'Linux' ] ; then
     install_linux_packages
   fi
 
@@ -469,7 +467,7 @@ install_linux_dekstop_packages() {
   sudo apt install ./nordvpn-release_1.0.0_all.deb
   sudo add-apt-repository ppa:phoerious/keepassxc
   sudo apt update
-  < ~/dotfiles/linux_desktop_packages xargs sudo ${pkg_mgr} install -y
+  < ~/dotfiles/linux_desktop_packages xargs sudo "${pkg_mgr}" install -y
 }
 
 ask() {
@@ -526,7 +524,7 @@ gitinstall() {
 
   if [ ! -f ~/.gitconfig.user ] ; then
     logger "Setting up local git config (to skip this, list a ~/.gitconfig.user document in the site's SITE_FILES)..."
-    read -p "Please enter your LOCAL (ie business) email address: " email
+    read -r -p "Please enter your LOCAL (ie business) email address: " email
     logger "Using $email for ~/.gitconfig.user"
     printf '[user]\n  email = %s\n' "$email" > ~/.gitconfig.user
   else
@@ -573,7 +571,7 @@ editors() {
     ln -sf ~/dotfiles/nvim ~/.config/nvim
   fi
 
-  if [ ${machine} == 'Mac' ] ; then
+  if [ "${machine}" == 'Mac' ] ; then
     # Allow Key repeat for Visual Studio Code on a mac (for vim plugin)
     defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
     # VSCodium
@@ -582,8 +580,9 @@ editors() {
 
   # Retired VS Code extensions to remove from every machine; the Brewfile installs the rest
   local ext
+  local retired=(codeium.codeium)
   if command -v code > /dev/null; then
-    for ext in codeium.codeium; do
+    for ext in "${retired[@]}"; do
       if code --list-extensions | grep -qixF "$ext"; then
         logger "Uninstalling retired VS Code extension $ext..."
         code --uninstall-extension "$ext"
