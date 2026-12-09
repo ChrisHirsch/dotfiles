@@ -1,6 +1,7 @@
 # One line per paragraph keeps prose diffs readable, so no line length limit
 MD013: false
 
-# Asterisk bullets throughout
+# One bullet style per file, rather than one across the repo: the skills and the Claude rules
+# use dashes, the README asterisks, and forcing either one rewrites files for nothing
 MD004:
-  style: asterisk
+  style: consistent
