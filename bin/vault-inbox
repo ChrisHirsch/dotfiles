@@ -1,0 +1,262 @@
+#!/usr/bin/env bash
+# vault-inbox — file the notes sitting in the Obsidian vault's INBOX.
+#
+# A note made on a machine that syncs only part of the vault lands in INBOX, because the folder it
+# belongs in is not there to write to. This files those notes once they reach a machine with the
+# whole vault, using the same map the templates use: Templates/data/data_dirs.json for the folder
+# per note type, with <JOB> replaced by the note's job.
+#
+# Prints what it would do and changes nothing unless asked:
+#
+#   vault-inbox           show what would move, and what cannot be routed
+#   vault-inbox --move    move them
+#   vault-inbox --force   with --move, overwrite a note of the same name at the destination
+#
+# Run it on a machine that has the whole vault, never on one that syncs a subset: a note can only
+# be filed where its folder exists, and this moves notes rather than copying them. It is yours to
+# run when you sit down, so nothing is moved out from under a note you are still writing.
+#
+# A note is routable when its frontmatter gives both the job and the note type. The job comes from
+# a `job:` field, the type from a `type:` field or from the first tag that names one. Anything else
+# stays in INBOX and is listed with the reason, so nothing is moved on a guess.
+#
+# Set OBSIDIAN_VAULT to the vault, or it defaults to ~/Second Brain.
+
+set -uo pipefail
+
+MODE=dry-run
+FORCE=no
+for arg in "$@"; do
+  case "$arg" in
+    --move) MODE=move ;;
+    --force) FORCE=yes ;;
+    -h | --help)
+      sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    *)
+      echo "vault-inbox: unknown option $arg" >&2
+      exit 2
+      ;;
+  esac
+done
+
+VAULT=${OBSIDIAN_VAULT:-$HOME/Second Brain}
+INBOX=$VAULT/INBOX
+DIRS=$VAULT/Templates/data/data_dirs.json
+
+# Tags the templates already write, mapped to the keys in data_dirs.json. A `type:` field in the
+# note wins over this, so a template that states its type needs no entry here.
+tag_type() {
+  case "$1" in
+    meeting) echo Meeting ;;
+    1on1 | one_on_one) echo 1on1 ;;
+    coffee_chat) echo "Coffee Chat" ;;
+    standup) echo Standup ;;
+    ticket) echo Ticket ;;
+    talking_points) echo "Talking Points" ;;
+    slack_conversation) echo "Slack Conversation" ;;
+    hiring) echo Interview ;;
+    interview) echo Interviewee ;;
+    job_description) echo "Job Description" ;;
+    application) echo Job ;;
+    daily_note) echo Daily ;;
+    okr) echo OKR ;;
+    req | new_req) echo "New Req" ;;
+    person_onboard) echo "Person Onboard" ;;
+    *) return 1 ;;
+  esac
+}
+
+bold() { printf '\033[1m%s\033[0m\n' "$*"; }
+# Paths print relative to the vault, since every one of them is inside it
+short() { printf '%s' "${1#"$VAULT"/}"; }
+
+command -v jq > /dev/null || {
+  echo "vault-inbox: jq is needed" >&2
+  exit 1
+}
+[ -d "$VAULT" ] || {
+  echo "vault-inbox: no vault at $(short "$VAULT"). Set OBSIDIAN_VAULT." >&2
+  exit 1
+}
+[ -f "$DIRS" ] || {
+  echo "vault-inbox: no note type map at $(short "$DIRS")" >&2
+  exit 1
+}
+if [ ! -d "$INBOX" ]; then
+  echo "Nothing to do: no INBOX in $(short "$VAULT")"
+  exit 0
+fi
+
+# The first --- block of a note, so a line in the body is never read as a field
+frontmatter() {
+  awk '
+    NR == 1 && $0 != "---" { exit }
+    NR == 1 { next }
+    /^---[[:space:]]*$/ { exit }
+    { print }
+  ' "$1"
+}
+
+# A scalar field. Takes the first value of a list, so `tags:` written over several lines works
+field() {
+  local fm=$1 name=$2
+  printf '%s\n' "$fm" | awk -v want="$name" '
+    $0 ~ "^" want ":" {
+      sub("^" want ":[[:space:]]*", "")
+      gsub(/^[-[[:space:]"'"'"']+|[]"'"'"'[:space:]]+$/, "")
+      if (length($0)) { print; exit }
+      inlist = 1
+      next
+    }
+    inlist && /^[[:space:]]*-[[:space:]]*/ {
+      sub(/^[[:space:]]*-[[:space:]]*/, "")
+      gsub(/^["'"'"']+|["'"'"']+$/, "")
+      if (length($0)) { print; exit }
+    }
+    inlist && /^[^[:space:]-]/ { exit }
+  '
+}
+
+# Everything the `tags:` field holds, inline or as a list, one per line
+tags() {
+  local fm=$1
+  printf '%s\n' "$fm" | awk '
+    /^tags:/ {
+      sub(/^tags:[[:space:]]*/, "")
+      gsub(/[][]/, "")
+      n = split($0, parts, ",")
+      for (i = 1; i <= n; i++) { gsub(/^[[:space:]"'"'"']+|[[:space:]"'"'"']+$/, "", parts[i]); if (length(parts[i])) print parts[i] }
+      inlist = 1
+      next
+    }
+    inlist && /^[[:space:]]*-[[:space:]]*/ {
+      sub(/^[[:space:]]*-[[:space:]]*/, "")
+      gsub(/^["'"'"']+|["'"'"']+$/, "")
+      if (length($0)) print
+      next
+    }
+    inlist && /^[^[:space:]-]/ { exit }
+  '
+}
+
+moved=0
+skipped=0
+planned=()
+unroutable=()
+
+while IFS= read -r note; do
+  # An empty INBOX gives one empty line here, which is not a note
+  [ -n "$note" ] || continue
+  fm=$(frontmatter "$note")
+  if [ -z "$fm" ]; then
+    unroutable+=("$(short "$note")|no frontmatter")
+    continue
+  fi
+
+  job=$(field "$fm" job)
+  type=$(field "$fm" type)
+
+  # A type that names a key in the map, else the first tag that does
+  if [ -z "$type" ] || ! jq -e --arg t "$type" 'has($t)' "$DIRS" > /dev/null 2>&1; then
+    type=""
+    while IFS= read -r tag; do
+      [ -n "$tag" ] || continue
+      if candidate=$(tag_type "$(printf '%s' "$tag" | tr '[:upper:]' '[:lower:]')"); then
+        type=$candidate
+        break
+      fi
+    done <<< "$(tags "$fm")"
+  fi
+
+  if [ -z "$type" ]; then
+    unroutable+=("$(short "$note")|no type field, and no tag naming one")
+    continue
+  fi
+
+  mapped=$(jq -r --arg t "$type" '.[$t].directory // empty' "$DIRS")
+  dated=$(jq -r --arg t "$type" '.[$t].date // false' "$DIRS")
+  if [ -z "$mapped" ]; then
+    unroutable+=("$(short "$note")|type $type is not in the map")
+    continue
+  fi
+
+  # The folder that has to be there already: up to and including the job, or the first folder
+  # when the mapping names no job. Its absence is what means this machine holds only part of the
+  # vault, and checking only the first folder would pass on every <JOB> path, since Work exists
+  required=/${mapped#/}
+  required=/$(printf '%s' "${required#/}" | cut -d/ -f1)
+  if [[ $mapped == *"<JOB>"* ]]; then
+    if [ -z "$job" ]; then
+      unroutable+=("$(short "$note")|type $type needs a job and the note names none")
+      continue
+    fi
+    required=${mapped%%<JOB>*}$job
+    mapped=${mapped//<JOB>/$job}
+  fi
+
+  # Dated types live under YYYY/MM. Use the note's own date, not today's, so a note filed late
+  # lands in the month it was written
+  if [ "$dated" = true ]; then
+    when=$(field "$fm" date | tr '/' '-')
+    case "$when" in
+      [0-9][0-9][0-9][0-9]-[0-9][0-9]*) ;;
+      *) when=$(date -r "$note" +%Y-%m-%d 2> /dev/null || date +%Y-%m-%d) ;;
+    esac
+    mapped=${mapped%/}/${when:0:4}/${when:5:2}
+  fi
+
+  dest=$VAULT/${mapped#/}
+  dest=${dest%/}
+  target=$dest/$(basename "$note")
+
+  if [ ! -d "$VAULT/${required#/}" ]; then
+    unroutable+=("$(short "$note")|${required} is not on this machine")
+    continue
+  fi
+  if [ -e "$target" ] && [ "$FORCE" != yes ]; then
+    unroutable+=("$(short "$note")|a note of that name is already in $(short "$dest")")
+    continue
+  fi
+
+  planned+=("$(basename "$note")|$(short "$dest")")
+  if [ "$MODE" = move ]; then
+    mkdir -p "$dest" || {
+      skipped=$((skipped + 1))
+      continue
+    }
+    if command mv -f "$note" "$target"; then
+      moved=$((moved + 1))
+    else
+      skipped=$((skipped + 1))
+    fi
+  fi
+done <<< "$(find "$INBOX" -type f -name '*.md' | sort)"
+
+if [ ${#planned[@]} -gt 0 ]; then
+  bold "$([ "$MODE" = move ] && echo "Filed" || echo "Would file")"
+  printf '  %s\n' "${planned[@]}" | column -t -s '|'
+  echo
+fi
+
+if [ ${#unroutable[@]} -gt 0 ]; then
+  bold "Left in INBOX"
+  printf '  %s\n' "${unroutable[@]}" | column -t -s '|'
+  echo
+  echo "  Add a job: and a type: to a note's frontmatter to make it routable."
+  echo
+fi
+
+if [ ${#planned[@]} -eq 0 ] && [ ${#unroutable[@]} -eq 0 ]; then
+  echo "INBOX is empty."
+elif [ "$MODE" = move ]; then
+  echo "Moved $moved, left ${#unroutable[@]}$([ "$skipped" -gt 0 ] && echo ", failed $skipped")."
+else
+  echo "Dry run. Pass --move to file the ${#planned[@]} note(s) above."
+fi
+
+# Empty folders the moves leave behind, such as INBOX/2026/12
+if [ "$MODE" = move ]; then
+  find "$INBOX" -mindepth 1 -type d -empty -delete 2> /dev/null
+fi

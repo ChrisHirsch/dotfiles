@@ -149,6 +149,22 @@ For the most part, git is ready to go from the installer. Settings for one site,
 
 This will override any more general config in ~/.gitconfig 
 
+### Obsidian inbox
+
+The vault's note templates file each note themselves, through `Templates/data/data_dirs.json`, which maps a note type to a folder with `<JOB>` standing in for the client. A machine that syncs only part of the vault has no folder to write to, so the template leaves the note in `INBOX/` instead of creating a folder that syncs nowhere. Nothing about the other clients appears on that machine.
+
+`bin/vault-inbox` files those notes once they reach a machine with the whole vault, using the same map:
+
+```bash
+vault-inbox           # what would move, and what cannot be routed
+vault-inbox --move    # move them
+vault-inbox --move --force   # overwrite a note of the same name at the destination
+```
+
+It reads each note's frontmatter: the job from `job:`, the note type from `type:` or the first tag that names one. A dated type goes under `YYYY/MM` taken from the note's own `date:`, so a note filed late lands in the month it was written. Anything it cannot route stays in `INBOX/` and is listed with the reason, and it refuses to overwrite without `--force`.
+
+Run it yourself rather than on a timer: nothing moves while a note is still being written, and a note can only be filed on a machine that holds the folder it belongs in. `OBSIDIAN_VAULT` sets the vault, defaulting to `~/Second Brain`.
+
 ### PR tracking
 
 `bin/pr-state-record` and `bin/pr-status` keep track of the pull requests you open, grouped by ticket.
