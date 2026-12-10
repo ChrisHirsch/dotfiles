@@ -15,7 +15,7 @@
 MESSAGING_CASKS=${MESSAGING_CASKS-"pulse-sms signal slack discord whatsapp telegram zoom"}
 KEYBASE_CASKS=${KEYBASE_CASKS-"keybase"}
 BROWSER_CASKS=${BROWSER_CASKS-"firefox google-chrome brave-browser arc"}
-PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community"}
+PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community jumpcut flux-app"}
 ONEPASSWORD_CASKS=${ONEPASSWORD_CASKS-"1password 1password-cli"}
 # Apps installed outside Homebrew, removed with their data by bundle ID
 PERSONAL_APPS=${PERSONAL_APPS-"Scribe"}
@@ -156,8 +156,8 @@ checklist() {
   local kb
   bold "1. Disconnect this Mac (by hand, before removing anything)"
   note "For each linked device, check from another device that this Mac is gone, not just signed out here."
-  item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock)"
-  item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); Mail's local copies go with them"
+  item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock); when asked, don't keep a copy of iCloud data on this Mac"
+  item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); verify on each account's security page (Google: Security > Your devices) that this Mac is gone"
   item "" "Mail: revoke any app passwords created for this Mac (for Google: myaccount.google.com/apppasswords)"
   kb=$(keybase status -j 2>/dev/null | jq -r '.Device.name // empty' 2>/dev/null)
   item Keybase "Keybase: keybase deprovision revokes this device${kb:+ ($kb)} and deletes its keys; verify with keybase device list on another device"
@@ -167,6 +167,7 @@ checklist() {
   item Slack "Slack: sign out of each personal workspace; on slack.com, Account settings > Sign out all other sessions"
   item Todoist "Todoist: sign out; changing your password from another device ends every other session"
   item "Google Chrome" "Chrome: sign out; Google Account > Security > Your devices > sign out of this Mac"
+  item "Visual Studio Code" "VS Code: Accounts menu > turn off Settings Sync, then sign out of your personal GitHub account"
   item Firefox "Firefox: sign out of Sync; accounts.firefox.com > Connected services > disconnect this Mac"
   item Scribe "Scribe: sign out of any account it uses"
   item DBeaver "DBeaver: saved connection passwords stay local, so change any shared database password it held"
@@ -215,7 +216,7 @@ ssh_key_backed_up() {
 }
 
 backup_checks() {
-  local key f repo vault n why reasons
+  local key f repo vault n why reasons vm cfg changed
 
   bold "2. Backup checks"
 
@@ -288,6 +289,19 @@ backup_checks() {
   done < <(find ~/src ~/dotfiles -maxdepth 4 -name .git -type d -prune 2>/dev/null)
   [ $n -eq 0 ] && note "  ok       everything is committed and pushed"
 
+  if command -v VBoxManage > /dev/null; then
+    echo "  VirtualBox VMs"
+    n=0
+    while read -r vm; do
+      [ -n "$vm" ] || continue
+      cfg=$(VBoxManage showvminfo "$vm" --machinereadable 2>/dev/null | sed -n 's/^CfgFile="\(.*\)"$/\1/p')
+      changed=$(stat -f %Sm -t %Y-%m-%d "$(dirname "$cfg")" 2>/dev/null)
+      note "  CHECK    $vm (last changed ${changed:-unknown}): copy off anything you still need"
+      n=$((n + 1))
+    done < <(VBoxManage list vms 2>/dev/null | sed -n 's/^"\(.*\)" {.*}$/\1/p')
+    [ $n -eq 0 ] && note "  ok       no VMs"
+  fi
+
   echo "  Personal files"
   for d in ~/Downloads ~/Desktop ~/Documents ~/Pictures; do
     [ -d "$d" ] || continue
@@ -344,11 +358,24 @@ removal() {
   add_path ~/Calibre\ Library
   add_bundle_leftovers com.todoist.mac.Todoist
   add_path ~/Library/Caches/todoist-updater
+  # Jumpcut's clipboard history; its zap removes only the preferences
+  add_path ~/Library/Application\ Support/Jumpcut
   end_group
 
   group "Apple Mail" "Remove the accounts in Internet Accounts first (step 1)"
   for p in ~/Library/Mail ~/Library/Containers/com.apple.mail ~/Library/Containers/com.apple.MailServiceAgent \
     ~/Library/Group\ Containers/group.com.apple.mail; do
+    add_path "$p"
+  done
+  end_group
+
+  group "Apple apps" "What's stored on this Mac only: journal entries, voice memos, notes, reminders, shortcuts, contacts, calendars"
+  for p in ~/Library/Group\ Containers/group.com.apple.journal ~/Library/Containers/com.apple.journal \
+    ~/Library/Containers/com.apple.Journal ~/Library/Group\ Containers/group.com.apple.VoiceMemos.shared \
+    ~/Library/Containers/com.apple.VoiceMemos ~/Library/Group\ Containers/group.com.apple.notes \
+    ~/Library/Containers/com.apple.Notes ~/Library/Group\ Containers/group.com.apple.reminders ~/Library/Reminders \
+    ~/Library/Shortcuts ~/Library/Group\ Containers/group.com.apple.shortcuts \
+    ~/Library/Application\ Support/AddressBook ~/Library/Calendars ~/Library/Containers/com.apple.iCal; do
     add_path "$p"
   done
   end_group
@@ -397,11 +424,18 @@ removal() {
   add_path ~/src
   end_group
 
-  group "Claude and AI tools" "Transcripts, memory, settings, and logins"
+  group "Claude and AI tools" "Transcripts, memory, settings, logins, and local models"
   for p in ~/.claude ~/.claude.json ~/.claude.json.backup ~/.cursor ~/.codex \
     ~/Library/Application\ Support/Claude ~/Library/Application\ Support/Cursor; do
     add_path "$p"
   done
+  # Ollama: models, its ollama.com account key, and the app; the launch agent is
+  # left from a Homebrew install
+  add_app Ollama
+  add_path ~/.ollama
+  add_path ~/Library/LaunchAgents/homebrew.mxcl.ollama.plist
+  # Claude desktop's updater cache and per-host preferences
+  add_bundle_leftovers com.anthropic.claudefordesktop
   end_group
 
   group "Shell and tool history"

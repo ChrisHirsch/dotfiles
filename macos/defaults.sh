@@ -44,6 +44,11 @@ echo "Showing a 24 hour clock with the date in the menu bar..."
 defaults write com.apple.menuextra.clock Show24Hour -bool true
 defaults write com.apple.menuextra.clock ShowDate -int 2
 
+echo "Setting f.lux's wake time to 8:00..."
+# Minutes after midnight. f.lux asks for your location on first launch; it isn't
+# stored here because this repo is public.
+defaults write org.herf.Flux wakeTime -int 480
+
 killall Finder
 killall SystemUIServer
 # The clock lives in Control Center on recent macOS and in SystemUIServer
