@@ -3,9 +3,11 @@
 # hand it back. Company-managed things stay as they are: MDM profiles, system
 # logs, and work apps that aren't listed below.
 #
-#   ./uninstall.sh           dry run: the sign-out checklist, backup checks, and
+#   ./uninstall.sh           dry run: the disconnect checklist, backup checks, and
 #                            everything that would be removed (changes nothing)
-#   ./uninstall.sh --remove  same, then removes each group after you confirm it
+#   ./uninstall.sh --remove  same, then asks about each checklist item, then
+#                            removes group by group after asking (the default) or
+#                            everything listed after one typed confirmation
 #
 # Your data is moved or backed up first; the backup checks say what isn't yet.
 
@@ -28,9 +30,14 @@ SITE_FILE_CANDIDATES=${SITE_FILE_CANDIDATES-"$HOME/.netrc $HOME/.npmrc $HOME/.m2
 
 MODE=dry-run
 [ "$1" = --remove ] && MODE=remove
+# With --remove: empty asks before each group, "preview" lists everything that
+# will be removed, and "yes" removes it without asking
+AUTO=
 REMOVED=()
 # Every path already listed in a group, so later groups skip it
 LISTED=()
+# The step 1 lines shown, for asking about each one
+CHECKS=()
 
 if [ "$(uname -s)" != Darwin ]; then
   echo "This script is for macOS."
@@ -126,7 +133,9 @@ end_group() {
     fi
   done
   [ "$MODE" = remove ] || return 0
-  confirm "Remove $GROUP?" || { note "Kept."; return 0; }
+  if [ "$AUTO" != yes ]; then
+    confirm "Remove $GROUP?" || { note "Kept."; return 0; }
+  fi
   for c in "${CASKS[@]}"; do
     brew uninstall --cask --zap --force "$c" || note "brew could not remove $c"
   done
@@ -150,6 +159,17 @@ item() {
   shift
   [ -z "$app" ] || [ -d "/Applications/$app.app" ] || return 0
   note "[ ] $*"
+  CHECKS+=("$*")
+}
+
+# With --remove, asks about each step 1 line in turn; stops at the first one not done
+walk_checklist() {
+  local i
+  bold "Step 1, one item at a time"
+  for i in "${!CHECKS[@]}"; do
+    note "$((i + 1))/${#CHECKS[@]}  ${CHECKS[$i]}"
+    confirm "Done?" || return 1
+  done
 }
 
 checklist() {
@@ -318,7 +338,14 @@ backup_checks() {
 removal() {
   local key entry dest
 
-  bold "3. Removal ($([ "$MODE" = remove ] && echo 'asks before each group' || echo 'dry run; run with --remove to remove'))"
+  local how
+  case "$MODE/$AUTO" in
+    remove/yes) how='removing everything listed' ;;
+    */preview) how='everything below will be removed' ;;
+    remove/*) how='asks before each group' ;;
+    *) how='dry run; run with --remove to remove' ;;
+  esac
+  bold "3. Removal ($how)"
 
   group "Messaging apps" "Unlink them on your phone first (step 1)"
   read -ra casks <<< "$MESSAGING_CASKS"; add_casks "${casks[@]}"
@@ -462,6 +489,36 @@ removal() {
   add_path ~/Library/Group\ Containers/2BUA8C4S2C.com.1password
   add_path ~/.1password
   end_group
+
+  # Last, since this script lives in ~/dotfiles. The links into it go too, so the
+  # shell, git, and ssh fall back to their defaults instead of following them to
+  # nothing; ssh won't start with a dangling ~/.ssh/config.
+  group "Dotfiles" "Last: push anything step 2 flagged in ~/dotfiles first"
+  while IFS= read -r -d '' p; do add_path "$p"; done \
+    < <(find ~ -maxdepth 4 -type l -lname "$HOME/dotfiles/*" -not -path "$HOME/dotfiles/*" -not -path "$HOME/Library/*" -print0 2>/dev/null)
+  add_path ~/dotfiles
+  end_group
+}
+
+# Asks whether to remove group by group (the default) or everything at once. For
+# everything at once, lists it all first and needs "remove" typed to go ahead.
+choose_mode() {
+  local reply
+  bold "How to remove"
+  read -r -p "  Ask before each group (i), or remove everything listed without asking (a)? [I/a] " reply
+  [[ $reply =~ ^[Aa]$ ]] || return 0
+  MODE=dry-run
+  AUTO=preview
+  removal
+  MODE=remove
+  echo
+  read -r -p "  Type remove to remove everything listed above: " reply
+  if [ "$reply" != remove ]; then
+    note "Nothing removed."
+    exit 0
+  fi
+  AUTO=yes
+  LISTED=()
 }
 
 checklist
@@ -469,11 +526,11 @@ backup_checks
 
 # Some disconnects happen inside the app, so they have to come before removal
 if [ "$MODE" = remove ]; then
-  bold "Before removing"
-  if ! confirm "Is every step 1 item done, and does each service show this Mac as gone?"; then
+  if ! walk_checklist; then
     note "Nothing removed. Finish step 1, then run ./uninstall.sh --remove again."
     exit 0
   fi
+  choose_mode
 fi
 
 removal
