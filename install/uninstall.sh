@@ -15,7 +15,7 @@
 MESSAGING_CASKS=${MESSAGING_CASKS-"pulse-sms signal slack discord whatsapp telegram zoom"}
 KEYBASE_CASKS=${KEYBASE_CASKS-"keybase"}
 BROWSER_CASKS=${BROWSER_CASKS-"firefox google-chrome brave-browser arc"}
-PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community"}
+PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community jumpcut"}
 ONEPASSWORD_CASKS=${ONEPASSWORD_CASKS-"1password 1password-cli"}
 # Apps installed outside Homebrew, removed with their data by bundle ID
 PERSONAL_APPS=${PERSONAL_APPS-"Scribe"}
@@ -157,7 +157,7 @@ checklist() {
   bold "1. Disconnect this Mac (by hand, before removing anything)"
   note "For each linked device, check from another device that this Mac is gone, not just signed out here."
   item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock)"
-  item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); Mail's local copies go with them"
+  item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); verify on each account's security page (Google: Security > Your devices) that this Mac is gone"
   item "" "Mail: revoke any app passwords created for this Mac (for Google: myaccount.google.com/apppasswords)"
   kb=$(keybase status -j 2>/dev/null | jq -r '.Device.name // empty' 2>/dev/null)
   item Keybase "Keybase: keybase deprovision revokes this device${kb:+ ($kb)} and deletes its keys; verify with keybase device list on another device"
@@ -215,7 +215,7 @@ ssh_key_backed_up() {
 }
 
 backup_checks() {
-  local key f repo vault n why reasons
+  local key f repo vault n why reasons vm cfg changed
 
   bold "2. Backup checks"
 
@@ -288,6 +288,19 @@ backup_checks() {
   done < <(find ~/src ~/dotfiles -maxdepth 4 -name .git -type d -prune 2>/dev/null)
   [ $n -eq 0 ] && note "  ok       everything is committed and pushed"
 
+  if command -v VBoxManage > /dev/null; then
+    echo "  VirtualBox VMs"
+    n=0
+    while read -r vm; do
+      [ -n "$vm" ] || continue
+      cfg=$(VBoxManage showvminfo "$vm" --machinereadable 2>/dev/null | sed -n 's/^CfgFile="\(.*\)"$/\1/p')
+      changed=$(stat -f %Sm -t %Y-%m-%d "$(dirname "$cfg")" 2>/dev/null)
+      note "  CHECK    $vm (last changed ${changed:-unknown}): copy off anything you still need"
+      n=$((n + 1))
+    done < <(VBoxManage list vms 2>/dev/null | sed -n 's/^"\(.*\)" {.*}$/\1/p')
+    [ $n -eq 0 ] && note "  ok       no VMs"
+  fi
+
   echo "  Personal files"
   for d in ~/Downloads ~/Desktop ~/Documents ~/Pictures; do
     [ -d "$d" ] || continue
@@ -344,6 +357,8 @@ removal() {
   add_path ~/Calibre\ Library
   add_bundle_leftovers com.todoist.mac.Todoist
   add_path ~/Library/Caches/todoist-updater
+  # Jumpcut's clipboard history; its zap removes only the preferences
+  add_path ~/Library/Application\ Support/Jumpcut
   end_group
 
   group "Apple Mail" "Remove the accounts in Internet Accounts first (step 1)"
@@ -397,11 +412,16 @@ removal() {
   add_path ~/src
   end_group
 
-  group "Claude and AI tools" "Transcripts, memory, settings, and logins"
+  group "Claude and AI tools" "Transcripts, memory, settings, logins, and local models"
   for p in ~/.claude ~/.claude.json ~/.claude.json.backup ~/.cursor ~/.codex \
     ~/Library/Application\ Support/Claude ~/Library/Application\ Support/Cursor; do
     add_path "$p"
   done
+  # Ollama: models, its ollama.com account key, and the app; the launch agent is
+  # left from a Homebrew install
+  add_app Ollama
+  add_path ~/.ollama
+  add_path ~/Library/LaunchAgents/homebrew.mxcl.ollama.plist
   end_group
 
   group "Shell and tool history"
