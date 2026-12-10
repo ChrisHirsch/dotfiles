@@ -15,7 +15,7 @@
 MESSAGING_CASKS=${MESSAGING_CASKS-"pulse-sms signal slack discord whatsapp telegram zoom"}
 KEYBASE_CASKS=${KEYBASE_CASKS-"keybase"}
 BROWSER_CASKS=${BROWSER_CASKS-"firefox google-chrome brave-browser arc"}
-PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community jumpcut"}
+PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community jumpcut flux-app"}
 ONEPASSWORD_CASKS=${ONEPASSWORD_CASKS-"1password 1password-cli"}
 # Apps installed outside Homebrew, removed with their data by bundle ID
 PERSONAL_APPS=${PERSONAL_APPS-"Scribe"}
@@ -156,7 +156,7 @@ checklist() {
   local kb
   bold "1. Disconnect this Mac (by hand, before removing anything)"
   note "For each linked device, check from another device that this Mac is gone, not just signed out here."
-  item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock)"
+  item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock); when asked, don't keep a copy of iCloud data on this Mac"
   item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); verify on each account's security page (Google: Security > Your devices) that this Mac is gone"
   item "" "Mail: revoke any app passwords created for this Mac (for Google: myaccount.google.com/apppasswords)"
   kb=$(keybase status -j 2>/dev/null | jq -r '.Device.name // empty' 2>/dev/null)
@@ -167,6 +167,7 @@ checklist() {
   item Slack "Slack: sign out of each personal workspace; on slack.com, Account settings > Sign out all other sessions"
   item Todoist "Todoist: sign out; changing your password from another device ends every other session"
   item "Google Chrome" "Chrome: sign out; Google Account > Security > Your devices > sign out of this Mac"
+  item "Visual Studio Code" "VS Code: Accounts menu > turn off Settings Sync, then sign out of your personal GitHub account"
   item Firefox "Firefox: sign out of Sync; accounts.firefox.com > Connected services > disconnect this Mac"
   item Scribe "Scribe: sign out of any account it uses"
   item DBeaver "DBeaver: saved connection passwords stay local, so change any shared database password it held"
@@ -368,6 +369,17 @@ removal() {
   done
   end_group
 
+  group "Apple apps" "What's stored on this Mac only: journal entries, voice memos, notes, reminders, shortcuts, contacts, calendars"
+  for p in ~/Library/Group\ Containers/group.com.apple.journal ~/Library/Containers/com.apple.journal \
+    ~/Library/Containers/com.apple.Journal ~/Library/Group\ Containers/group.com.apple.VoiceMemos.shared \
+    ~/Library/Containers/com.apple.VoiceMemos ~/Library/Group\ Containers/group.com.apple.notes \
+    ~/Library/Containers/com.apple.Notes ~/Library/Group\ Containers/group.com.apple.reminders ~/Library/Reminders \
+    ~/Library/Shortcuts ~/Library/Group\ Containers/group.com.apple.shortcuts \
+    ~/Library/Application\ Support/AddressBook ~/Library/Calendars ~/Library/Containers/com.apple.iCal; do
+    add_path "$p"
+  done
+  end_group
+
   local vault
   vault=$(site_var OBSIDIAN_VAULT)
   vault=${vault/#\~/$HOME}
@@ -422,6 +434,8 @@ removal() {
   add_app Ollama
   add_path ~/.ollama
   add_path ~/Library/LaunchAgents/homebrew.mxcl.ollama.plist
+  # Claude desktop's updater cache and per-host preferences
+  add_bundle_leftovers com.anthropic.claudefordesktop
   end_group
 
   group "Shell and tool history"
