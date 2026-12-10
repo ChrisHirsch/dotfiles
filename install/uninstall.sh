@@ -15,10 +15,13 @@
 MESSAGING_CASKS=${MESSAGING_CASKS-"pulse-sms signal slack discord whatsapp telegram zoom"}
 KEYBASE_CASKS=${KEYBASE_CASKS-"keybase"}
 BROWSER_CASKS=${BROWSER_CASKS-"firefox google-chrome brave-browser arc"}
-PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird"}
+PERSONAL_CASKS=${PERSONAL_CASKS-"spotify calibre yacreader obsidian cursor claude plex plexamp pocket-casts todoist-app evernote thunderbird dbeaver-community"}
 ONEPASSWORD_CASKS=${ONEPASSWORD_CASKS-"1password 1password-cli"}
 # Apps installed outside Homebrew, removed with their data by bundle ID
 PERSONAL_APPS=${PERSONAL_APPS-"Scribe"}
+# Electron apps keep the key to their local data in the login keychain as
+# "<name> Safe Storage", which zap leaves behind. Work apps aren't listed.
+SAFE_STORAGE_APPS=${SAFE_STORAGE_APPS-"Slack Signal discord Zoom Chrome obsidian Todoist Claude Cursor"}
 # Hand-made credential and config files that logging in again doesn't recreate.
 # The backup check flags any that SITE_FILES doesn't create from 1Password.
 SITE_FILE_CANDIDATES=${SITE_FILE_CANDIDATES-"$HOME/.netrc $HOME/.npmrc $HOME/.m2/settings.xml $HOME/.aws/config $HOME/.databrickscfg $HOME/.mark.toml"}
@@ -58,7 +61,7 @@ site_var() {
 # group "<name>" "<hint>", then add_* calls, then end_group lists the group and,
 # with --remove, removes it after you confirm.
 
-group() { GROUP=$1; GROUP_HINT=$2; PATHS=(); CASKS=(); }
+group() { GROUP=$1; GROUP_HINT=$2; PATHS=(); CASKS=(); KEYCHAIN=(); }
 
 add_path() {
   [ -e "$1" ] || [ -L "$1" ] || return 0
@@ -92,12 +95,28 @@ add_app() {
   done
 }
 
+# Data a cask's zap misses, by bundle ID prefix: updater (ShipIt) caches, helper
+# and per-host preferences
+add_bundle_leftovers() {
+  local p
+  for p in ~/Library/{Caches,HTTPStorages,WebKit}/"$1"* ~/Library/Preferences/"$1"*.plist \
+    ~/Library/Preferences/ByHost/"$1"*.plist; do
+    add_path "$p"
+  done
+}
+
+# A login keychain item, by service name
+add_keychain() {
+  security find-generic-password -s "$1" > /dev/null 2>&1 && KEYCHAIN+=("$1")
+}
+
 end_group() {
-  local p c size
-  [ ${#PATHS[@]} -eq 0 ] && [ ${#CASKS[@]} -eq 0 ] && return 0
+  local p c k size
+  [ ${#PATHS[@]} -eq 0 ] && [ ${#CASKS[@]} -eq 0 ] && [ ${#KEYCHAIN[@]} -eq 0 ] && return 0
   bold "$GROUP"
   [ -n "$GROUP_HINT" ] && note "$GROUP_HINT"
   for c in "${CASKS[@]}"; do note "brew uninstall --zap $c   (app and its data)"; done
+  for k in "${KEYCHAIN[@]}"; do note "keychain	$k"; done
   for p in "${PATHS[@]}"; do
     size=$(du -sh "$p" 2>/dev/null | cut -f1)
     if [ -n "$size" ]; then
@@ -114,31 +133,51 @@ end_group() {
   for p in "${PATHS[@]}"; do
     command rm -rf "$p" 2>/dev/null || note "Could not remove $(short "$p") (Full Disk Access or admin rights may be needed)"
   done
+  # An app can have more than one item with the same name
+  for k in "${KEYCHAIN[@]}"; do
+    while security delete-generic-password -s "$k" > /dev/null 2>&1; do :; done
+  done
   REMOVED+=("$GROUP")
 }
 
-# --- 1. Sign out and revoke ------------------------------------------------
-# Server-side, so deleting files isn't enough. These stay manual.
+# --- 1. Disconnect this Mac ------------------------------------------------
+# Server-side, so deleting files isn't enough: each service lists this Mac as a
+# device until it's removed there. These stay manual.
+
+# A checklist line, shown only when the app is installed (always, with app "")
+item() {
+  local app=$1
+  shift
+  [ -z "$app" ] || [ -d "/Applications/$app.app" ] || return 0
+  note "[ ] $*"
+}
 
 checklist() {
-  bold "1. Sign out and revoke (by hand, before removing anything)"
-  cat <<'EOF'
-  [ ] Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock)
-  [ ] Internet Accounts: remove personal accounts (calendar, mail, contacts); local copies go with them
-  [ ] Keybase: keybase deprovision (revokes this device and deletes its local keys)
-  [ ] Signal: on your phone, Settings > Linked devices > remove this Mac
-  [ ] Pulse SMS: on your phone, remove this Mac from the paired devices
-  [ ] Slack: sign out of your personal workspaces
-  [ ] Browsers: sign out of Firefox Sync and Chrome so this Mac leaves your device lists
-  [ ] Tailscale: tailscale logout, then remove the machine in the admin console
-  [ ] VPNs: remove personal Tunnelblick, WireGuard, and NordVPN profiles
-  [ ] CLI logins: gh auth logout; gcloud auth revoke --all; aws sso logout; docker logout <registry>
-  [ ] Keychain Access: delete personal items in the login keychain (website passwords, home Wi-Fi)
-  [ ] System Settings: delete your Touch ID fingerprints, personal Bluetooth devices, and Wi-Fi networks
-  [ ] Messages: Settings > iMessage > Sign Out
-  [ ] Safari: History > Clear History (all history); its data needs Full Disk Access to delete
-  [ ] 1Password: sign out and remove your accounts last, after the backup checks below pass
-EOF
+  local kb
+  bold "1. Disconnect this Mac (by hand, before removing anything)"
+  note "For each linked device, check from another device that this Mac is gone, not just signed out here."
+  item "" "Apple ID: System Settings > your name > Sign Out (also turns off Find My and Activation Lock)"
+  item "" "Internet Accounts: remove personal accounts (calendar, mail, contacts); Mail's local copies go with them"
+  item "" "Mail: revoke any app passwords created for this Mac (for Google: myaccount.google.com/apppasswords)"
+  kb=$(keybase status -j 2>/dev/null | jq -r '.Device.name // empty' 2>/dev/null)
+  item Keybase "Keybase: keybase deprovision revokes this device${kb:+ ($kb)} and deletes its keys; verify with keybase device list on another device"
+  item Signal "Signal: on your phone, Settings > Linked devices > remove this Mac; verify it's no longer listed"
+  item "Pulse SMS" "Pulse SMS: on your phone, remove this Mac from the paired devices; verify it's no longer listed"
+  item Discord "Discord: User Settings > Devices > log out this Mac; verify from your phone that it's gone from Devices"
+  item Slack "Slack: sign out of each personal workspace; on slack.com, Account settings > Sign out all other sessions"
+  item Todoist "Todoist: sign out; changing your password from another device ends every other session"
+  item "Google Chrome" "Chrome: sign out; Google Account > Security > Your devices > sign out of this Mac"
+  item Firefox "Firefox: sign out of Sync; accounts.firefox.com > Connected services > disconnect this Mac"
+  item Scribe "Scribe: sign out of any account it uses"
+  item DBeaver "DBeaver: saved connection passwords stay local, so change any shared database password it held"
+  item "" "Tailscale: tailscale logout, then remove the machine in the admin console"
+  item "" "VPNs: remove personal Tunnelblick, WireGuard, and NordVPN profiles"
+  item "" "CLI logins: gh auth logout; gcloud auth revoke --all; aws sso logout; docker logout <registry>"
+  item "" "Keychain Access: delete personal items in the login keychain (website passwords, home Wi-Fi)"
+  item "" "System Settings: delete your Touch ID fingerprints, personal Bluetooth devices, and Wi-Fi networks"
+  item "" "Messages: Settings > iMessage > Sign Out"
+  item "" "Safari: History > Clear History (all history); its data needs Full Disk Access to delete"
+  item "" "1Password: sign out and remove your accounts last, after the backup checks below pass"
 }
 
 # --- 2. Backup checks ------------------------------------------------------
@@ -270,6 +309,11 @@ removal() {
   group "Messaging apps" "Unlink them on your phone first (step 1)"
   read -ra casks <<< "$MESSAGING_CASKS"; add_casks "${casks[@]}"
   add_path ~/Library/Messages
+  for bid in org.whispersystems.signal-desktop com.hnc.Discord com.tinyspeck.slackmacgap xyz.klinker.messenger; do
+    add_bundle_leftovers "$bid"
+  done
+  add_path ~/Library/Application%20Support/discord
+  add_path ~/Library/Logs/Pulse\ SMS
   end_group
 
   group "Keybase" "Run keybase deprovision first (step 1)"
@@ -277,6 +321,7 @@ removal() {
   add_path ~/Library/Application\ Support/Keybase
   add_path ~/Library/Caches/Keybase
   add_path ~/Library/Group\ Containers/keybase
+  for p in ~/Library/Logs/keybase.*; do add_path "$p"; done
   end_group
 
   group "Browsers" "All profiles: history, cookies, saved logins, extensions"
@@ -286,12 +331,26 @@ removal() {
   add_path ~/Library/Application\ Support/Google/Chrome
   add_path ~/Library/Caches/Google/Chrome
   add_path ~/Library/Safari
+  # Google's updater and usage reporting outlive Chrome's zap
+  add_bundle_leftovers com.google.GoogleUpdater
+  add_bundle_leftovers com.google.gmp.measurement
+  add_path ~/Library/LaunchAgents/com.google.GoogleUpdater.wake.plist
+  add_path ~/Library/Application\ Support/google-heartbeat-storage
   end_group
 
   group "Personal apps"
   read -ra casks <<< "$PERSONAL_CASKS"; add_casks "${casks[@]}"
   for app in $PERSONAL_APPS; do add_app "$app"; done
   add_path ~/Calibre\ Library
+  add_bundle_leftovers com.todoist.mac.Todoist
+  add_path ~/Library/Caches/todoist-updater
+  end_group
+
+  group "Apple Mail" "Remove the accounts in Internet Accounts first (step 1)"
+  for p in ~/Library/Mail ~/Library/Containers/com.apple.mail ~/Library/Containers/com.apple.MailServiceAgent \
+    ~/Library/Group\ Containers/group.com.apple.mail; do
+    add_path "$p"
+  done
   end_group
 
   local vault
@@ -360,6 +419,10 @@ removal() {
     end_group
   done
 
+  group "Keychain items" "Keys to the local data of the apps above; work apps' items stay"
+  for app in $SAFE_STORAGE_APPS; do add_keychain "$app Safe Storage"; done
+  end_group
+
   group "1Password" "Last: sign out and remove your accounts in the app first (step 1)"
   read -ra casks <<< "$ONEPASSWORD_CASKS"; add_casks "${casks[@]}"
   add_path ~/Library/Group\ Containers/2BUA8C4S2C.com.1password
@@ -369,6 +432,16 @@ removal() {
 
 checklist
 backup_checks
+
+# Some disconnects happen inside the app, so they have to come before removal
+if [ "$MODE" = remove ]; then
+  bold "Before removing"
+  if ! confirm "Is every step 1 item done, and does each service show this Mac as gone?"; then
+    note "Nothing removed. Finish step 1, then run ./uninstall.sh --remove again."
+    exit 0
+  fi
+fi
+
 removal
 
 if [ "$MODE" = remove ]; then
