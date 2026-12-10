@@ -1,7 +1,7 @@
 {
     "name": "Untitled",
     "DesktopAudioDevice1": {
-        "prev_ver": 537001986,
+        "prev_ver": 553648129,
         "name": "Desktop Audio",
         "uuid": "9c9f35f6-c225-4bba-a72f-f2d92cf58fe3",
         "id": "coreaudio_output_capture",
@@ -23,16 +23,19 @@
         "hotkeys": {
             "libobs.mute": [],
             "libobs.unmute": [],
+            "libobs.monitor-on": [],
+            "libobs.monitor-off": [],
             "libobs.push-to-mute": [],
             "libobs.push-to-talk": []
         },
         "deinterlace_mode": 0,
         "deinterlace_field_order": 0,
         "monitoring_type": 0,
+        "monitoring_enabled": false,
         "private_settings": {}
     },
     "AuxAudioDevice1": {
-        "prev_ver": 537001986,
+        "prev_ver": 553648129,
         "name": "Mic/Aux",
         "uuid": "09ce6706-7f26-4896-99ee-67573f2cd1a9",
         "id": "coreaudio_input_capture",
@@ -54,17 +57,20 @@
         "hotkeys": {
             "libobs.mute": [],
             "libobs.unmute": [],
+            "libobs.monitor-on": [],
+            "libobs.monitor-off": [],
             "libobs.push-to-mute": [],
             "libobs.push-to-talk": []
         },
         "deinterlace_mode": 0,
         "deinterlace_field_order": 0,
         "monitoring_type": 0,
+        "monitoring_enabled": false,
         "private_settings": {}
     },
     "sources": [
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Anker",
             "uuid": "9ec28f61-8f9e-4974-ace3-e4dd6aae47a1",
             "id": "av_capture_input",
@@ -88,16 +94,19 @@
             "hotkeys": {
                 "libobs.mute": [],
                 "libobs.unmute": [],
+                "libobs.monitor-on": [],
+                "libobs.monitor-off": [],
                 "libobs.push-to-mute": [],
                 "libobs.push-to-talk": []
             },
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {},
             "filters": [
                 {
-                    "prev_ver": 537001986,
+                    "prev_ver": 553648129,
                     "name": "Chroma Key",
                     "uuid": "2b748c20-1e3f-46ba-8202-fd263b99dfe4",
                     "id": "chroma_key_filter",
@@ -126,10 +135,11 @@
                     "deinterlace_mode": 0,
                     "deinterlace_field_order": 0,
                     "monitoring_type": 0,
+                    "monitoring_enabled": false,
                     "private_settings": {}
                 },
                 {
-                    "prev_ver": 537001986,
+                    "prev_ver": 553648129,
                     "name": "Crop/Pad",
                     "uuid": "fc318ce1-d63c-4f70-9a9d-e568843f3a7c",
                     "id": "crop_filter",
@@ -156,10 +166,11 @@
                     "deinterlace_mode": 0,
                     "deinterlace_field_order": 0,
                     "monitoring_type": 0,
+                    "monitoring_enabled": false,
                     "private_settings": {}
                 },
                 {
-                    "prev_ver": 537001986,
+                    "prev_ver": 553648129,
                     "name": "Background Removal",
                     "uuid": "219b4406-a0ee-418a-ac18-33b7dbef7023",
                     "id": "background_removal",
@@ -182,12 +193,13 @@
                     "deinterlace_mode": 0,
                     "deinterlace_field_order": 0,
                     "monitoring_type": 0,
+                    "monitoring_enabled": false,
                     "private_settings": {}
                 }
             ]
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Hobbit",
             "uuid": "9ee7ac98-9c1d-4429-96e6-e62bfb6a7130",
             "id": "image_source",
@@ -211,10 +223,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Mario",
             "uuid": "af183be6-0403-4304-ab4f-6272d0de3111",
             "id": "image_source",
@@ -237,10 +250,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Incredibles House",
             "uuid": "2c246b31-aa07-41ba-b621-35a2c3352521",
             "id": "image_source",
@@ -264,10 +278,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "This is Fine",
             "uuid": "7af2c293-9ecc-4983-b029-451e3539354b",
             "id": "image_source",
@@ -291,10 +306,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "mario kart",
             "uuid": "d6dae8e7-4138-424b-bc34-2330089a1b50",
             "id": "image_source",
@@ -319,10 +335,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Philmont Trees Cimmaron New Mexico",
             "uuid": "5dfdf2fd-822b-4159-ab23-fd7f9919691f",
             "id": "image_source",
@@ -346,10 +363,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Random Images",
             "uuid": "9294955d-f6d4-4262-a8e4-2813d30b2159",
             "id": "slideshow",
@@ -514,10 +532,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "intermission",
             "uuid": "b2ec8b0c-e124-4f5d-b88b-516c7b029037",
             "id": "image_source",
@@ -541,10 +560,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Bob's Burgers",
             "uuid": "891324d4-230f-4268-9a87-4b7f8d1514e7",
             "id": "image_source",
@@ -569,10 +589,11 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "private_settings": {}
         },
         {
-            "prev_ver": 537001986,
+            "prev_ver": 553648129,
             "name": "Scene",
             "uuid": "cc759116-fe07-4ad4-9701-5ad8e987ca1e",
             "id": "scene",
@@ -1170,6 +1191,7 @@
             "deinterlace_mode": 0,
             "deinterlace_field_order": 0,
             "monitoring_type": 0,
+            "monitoring_enabled": false,
             "canvas_uuid": "6c69626f-6273-4c00-9d88-c5136d61696e",
             "private_settings": {}
         }
