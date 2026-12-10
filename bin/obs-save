@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# obs-save — copy OBS scene collections and profiles into ~/dotfiles/obs so they can be committed.
+#
+# Usage:
+#   obs-save
+#
+# Replaces ~/dotfiles/obs with OBS's current scene collections (basic/scenes/*.json) and profiles
+# (basic/profiles/<name>/), so collections and profiles deleted in OBS disappear from it too.
+# Paths under $HOME are stored as @HOME@; the obs_settings step of install.sh puts the new
+# machine's home folder back. A profile's service.json holds the stream key, so it isn't copied.
+# OBS writes some changes only when it quits, so quit OBS first for a complete save.
+#
+# Environment:
+#   OBS_DIR   OBS settings folder (default ~/Library/Application Support/obs-studio)
+set -euo pipefail
+
+OBS_DIR="${OBS_DIR:-$HOME/Library/Application Support/obs-studio}"
+DEST="$HOME/dotfiles/obs"
+
+[[ -d "$OBS_DIR/basic" ]] || { echo "No OBS settings in $OBS_DIR" >&2; exit 1; }
+pgrep -x OBS > /dev/null && echo "OBS is running; quit it first if you changed anything since it started." >&2
+
+rm -rf "$DEST"
+mkdir -p "$DEST/scenes" "$DEST/profiles"
+
+for f in "$OBS_DIR"/basic/scenes/*.json; do
+  [[ -e "$f" ]] || continue
+  sed "s|$HOME|@HOME@|g" "$f" > "$DEST/scenes/$(basename "$f")"
+done
+
+for d in "$OBS_DIR"/basic/profiles/*/; do
+  profile=$(basename "$d")
+  mkdir -p "$DEST/profiles/$profile"
+  for f in "$d"*; do
+    [[ -f "$f" && $(basename "$f") != service.json ]] || continue
+    sed "s|$HOME|@HOME@|g" "$f" > "$DEST/profiles/$profile/$(basename "$f")"
+  done
+done
+
+git -C "$HOME/dotfiles" status --short -- obs

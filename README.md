@@ -95,6 +95,18 @@ The config is `ghostty/config`, linked to `~/.config/ghostty/config`. Ghostty in
 * Run `p10k configure` (if not already prompted)
 * If things don't look right, re-run install.sh and/or `p10k configure`
 
+### OBS
+
+`obs/` holds the OBS scene collections and profiles. After changing them in OBS, quit OBS, run `obs-save`, and commit what it changed. It stores paths under your home folder as `@HOME@`, and leaves out each profile's `service.json`, which holds the stream key.
+
+The `obs_settings` step of the install script copies them into `~/Library/Application Support/obs-studio/basic/`, skipping any collection or profile OBS already has. Run the install script before opening OBS for the first time; otherwise move OBS's default `Untitled` collection and profile aside and re-run it.
+
+Not restored, so redo these by hand:
+
+* Pick the camera again in the video capture source; OBS stores it by device ID.
+* Install the background removal plugin (`obs-backgroundremoval`) from its releases page.
+* Set the obs-websocket password, if something connects to OBS (Tools > WebSocket Server Settings).
+
 ### ohmyzsh
 
 If you see

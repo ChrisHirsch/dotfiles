@@ -1,0 +1,1273 @@
+{
+    "name": "Untitled",
+    "DesktopAudioDevice1": {
+        "prev_ver": 553648129,
+        "name": "Desktop Audio",
+        "uuid": "9c9f35f6-c225-4bba-a72f-f2d92cf58fe3",
+        "id": "coreaudio_output_capture",
+        "versioned_id": "coreaudio_output_capture",
+        "settings": {
+            "device_id": "default"
+        },
+        "mixers": 255,
+        "sync": 0,
+        "flags": 0,
+        "volume": 1.0,
+        "balance": 0.5,
+        "enabled": true,
+        "muted": false,
+        "push-to-mute": false,
+        "push-to-mute-delay": 0,
+        "push-to-talk": false,
+        "push-to-talk-delay": 0,
+        "hotkeys": {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.monitor-on": [],
+            "libobs.monitor-off": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+        },
+        "deinterlace_mode": 0,
+        "deinterlace_field_order": 0,
+        "monitoring_type": 0,
+        "monitoring_enabled": false,
+        "private_settings": {}
+    },
+    "AuxAudioDevice1": {
+        "prev_ver": 553648129,
+        "name": "Mic/Aux",
+        "uuid": "09ce6706-7f26-4896-99ee-67573f2cd1a9",
+        "id": "coreaudio_input_capture",
+        "versioned_id": "coreaudio_input_capture",
+        "settings": {
+            "device_id": "default"
+        },
+        "mixers": 255,
+        "sync": 0,
+        "flags": 0,
+        "volume": 1.0,
+        "balance": 0.5,
+        "enabled": true,
+        "muted": false,
+        "push-to-mute": false,
+        "push-to-mute-delay": 0,
+        "push-to-talk": false,
+        "push-to-talk-delay": 0,
+        "hotkeys": {
+            "libobs.mute": [],
+            "libobs.unmute": [],
+            "libobs.monitor-on": [],
+            "libobs.monitor-off": [],
+            "libobs.push-to-mute": [],
+            "libobs.push-to-talk": []
+        },
+        "deinterlace_mode": 0,
+        "deinterlace_field_order": 0,
+        "monitoring_type": 0,
+        "monitoring_enabled": false,
+        "private_settings": {}
+    },
+    "sources": [
+        {
+            "prev_ver": 553648129,
+            "name": "Anker",
+            "uuid": "9ec28f61-8f9e-4974-ace3-e4dd6aae47a1",
+            "id": "av_capture_input",
+            "versioned_id": "av_capture_input_v2",
+            "settings": {
+                "device_name": "Anker PowerConf C200",
+                "device": "0x111000291a3369",
+                "preset": "AVCaptureSessionPresetHigh"
+            },
+            "mixers": 255,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "libobs.mute": [],
+                "libobs.unmute": [],
+                "libobs.monitor-on": [],
+                "libobs.monitor-off": [],
+                "libobs.push-to-mute": [],
+                "libobs.push-to-talk": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {},
+            "filters": [
+                {
+                    "prev_ver": 553648129,
+                    "name": "Chroma Key",
+                    "uuid": "2b748c20-1e3f-46ba-8202-fd263b99dfe4",
+                    "id": "chroma_key_filter",
+                    "versioned_id": "chroma_key_filter_v2",
+                    "settings": {
+                        "opacity": 1.0,
+                        "contrast": -0.35,
+                        "brightness": -0.0235,
+                        "gamma": -0.14,
+                        "similarity": 436,
+                        "smoothness": 76,
+                        "spill": 91
+                    },
+                    "mixers": 0,
+                    "sync": 0,
+                    "flags": 0,
+                    "volume": 1.0,
+                    "balance": 0.5,
+                    "enabled": true,
+                    "muted": false,
+                    "push-to-mute": false,
+                    "push-to-mute-delay": 0,
+                    "push-to-talk": false,
+                    "push-to-talk-delay": 0,
+                    "hotkeys": {},
+                    "deinterlace_mode": 0,
+                    "deinterlace_field_order": 0,
+                    "monitoring_type": 0,
+                    "monitoring_enabled": false,
+                    "private_settings": {}
+                },
+                {
+                    "prev_ver": 553648129,
+                    "name": "Crop/Pad",
+                    "uuid": "fc318ce1-d63c-4f70-9a9d-e568843f3a7c",
+                    "id": "crop_filter",
+                    "versioned_id": "crop_filter",
+                    "settings": {
+                        "left": 484,
+                        "top": 10,
+                        "bottom": 186,
+                        "right": 406,
+                        "relative": true
+                    },
+                    "mixers": 0,
+                    "sync": 0,
+                    "flags": 0,
+                    "volume": 1.0,
+                    "balance": 0.5,
+                    "enabled": true,
+                    "muted": false,
+                    "push-to-mute": false,
+                    "push-to-mute-delay": 0,
+                    "push-to-talk": false,
+                    "push-to-talk-delay": 0,
+                    "hotkeys": {},
+                    "deinterlace_mode": 0,
+                    "deinterlace_field_order": 0,
+                    "monitoring_type": 0,
+                    "monitoring_enabled": false,
+                    "private_settings": {}
+                },
+                {
+                    "prev_ver": 553648129,
+                    "name": "Background Removal",
+                    "uuid": "219b4406-a0ee-418a-ac18-33b7dbef7023",
+                    "id": "background_removal",
+                    "versioned_id": "background_removal",
+                    "settings": {
+                        "advanced": true
+                    },
+                    "mixers": 0,
+                    "sync": 0,
+                    "flags": 0,
+                    "volume": 1.0,
+                    "balance": 0.5,
+                    "enabled": false,
+                    "muted": false,
+                    "push-to-mute": false,
+                    "push-to-mute-delay": 0,
+                    "push-to-talk": false,
+                    "push-to-talk-delay": 0,
+                    "hotkeys": {},
+                    "deinterlace_mode": 0,
+                    "deinterlace_field_order": 0,
+                    "monitoring_type": 0,
+                    "monitoring_enabled": false,
+                    "private_settings": {}
+                }
+            ]
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Hobbit",
+            "uuid": "9ee7ac98-9c1d-4429-96e6-e62bfb6a7130",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/the-lord-of-the-rings-hobbit-house-entrance.jpg",
+                "unload": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Mario",
+            "uuid": "af183be6-0403-4304-ab4f-6272d0de3111",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/MarioFinish.jpg"
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Incredibles House",
+            "uuid": "2c246b31-aa07-41ba-b621-35a2c3352521",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/sa_pixar_virtualbg_incredibles2_16x9_149dbf8d.jpeg",
+                "unload": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "This is Fine",
+            "uuid": "7af2c293-9ecc-4983-b029-451e3539354b",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/ThisIsFineFire.jpg",
+                "unload": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "mario kart",
+            "uuid": "d6dae8e7-4138-424b-bc34-2330089a1b50",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/mario-kart-background.png",
+                "unload": true,
+                "linear_alpha": false
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Philmont Trees Cimmaron New Mexico",
+            "uuid": "5dfdf2fd-822b-4159-ab23-fd7f9919691f",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/Philmont_Aspens_IMG_3481.JPG",
+                "unload": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Random Images",
+            "uuid": "9294955d-f6d4-4262-a8e4-2813d30b2159",
+            "id": "slideshow",
+            "versioned_id": "slideshow_v2",
+            "settings": {
+                "files": [
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/mario-kart-background.png",
+                        "uuid": "5f5f4ce2-e71f-45a9-affc-7f6300487043",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/the-lord-of-the-rings-hobbit-house-entrance.jpg",
+                        "uuid": "f4f9e994-8da6-407a-be9b-8297b3ee7f94",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/star-wars-backgrounds-19_tatooine.jpg",
+                        "uuid": "79ad4d73-da4e-4f4a-9fd4-e6a7adb8f7d3",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/star-wars-backgrounds-06_jakku_setting_sun.jpg",
+                        "uuid": "adc70f2f-49b6-4657-a872-add24878181b",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/sa_pixar_virtualbg_incredibles2_16x9_149dbf8d.jpeg",
+                        "uuid": "05f63404-cdd6-46f5-b48e-730d4cc7a823",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/rockyoceanshore.jpg",
+                        "uuid": "a5398ddb-f4f3-4951-9efe-c9c93aba7ab6",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/pandora.jpg",
+                        "uuid": "e622f48d-be6c-47a1-8d15-26676f70af68",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/maroon_lake_trees_DSC_0406.JPG",
+                        "uuid": "9ba26650-8af7-4e04-9f8f-3b572e27ad11",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/maroon_lake_mountain_mirror_20210618_064152.jpg",
+                        "uuid": "9f78ac13-66ff-4589-bb44-7918c68ab2e2",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/maroon_lake_IMG_1992.JPG",
+                        "uuid": "a024783a-04f3-471d-93d3-f4f8d34b5c46",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Philmont_Sunset_20210809_195124.jpg",
+                        "uuid": "6f2d6705-27ff-406b-9e4a-c39d40453b92",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Philmont_Aspens_IMG_3481.JPG",
+                        "uuid": "b192bd6a-0e87-4777-9fec-78845739c309",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/MarioFinish.jpg",
+                        "uuid": "0e3b141c-bb68-44b3-bdf3-f000f7d17877",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Colorado_Trail_Meadow_20210731_104034.jpg",
+                        "uuid": "ec8d146f-ca6d-40b3-a85a-a07a9e1db22b",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Colorado_Trail_20210731_115925.jpg",
+                        "uuid": "caf8be8e-b047-48fe-9c71-581a49d0d0cb",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Camper_IMG_6279.JPG",
+                        "uuid": "dbbaa2a8-0a80-4684-8e83-871dbf49b472",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/20210731_104041.jpg",
+                        "uuid": "75824a46-6b49-4802-9570-2d4110cd7209",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/200730-OLD-MARBLE-SS-0014.webp",
+                        "uuid": "98b7f294-8ba8-4d12-9191-d33d8cf6509e",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/star-wars-backgrounds-18_jabba_palace.jpg",
+                        "uuid": "65e04961-eb01-4f9b-83fa-bf965501a08e",
+                        "selected": true,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/sa_pixar_virtualbg_bugslife_16x9_d75b729e.jpeg",
+                        "uuid": "6b903d4c-ffc3-4ed1-abee-236674487c04",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/iss_space.jpg",
+                        "uuid": "33179bfd-9e0f-41b9-bfec-2b18592ea8b4",
+                        "selected": false,
+                        "hidden": false
+                    },
+                    {
+                        "value": "@HOME@/dotfiles/meeting_backgrounds/Bobs-Burgers-Fast-Food-Restaurant-61-78394228.png",
+                        "uuid": "2b71d8e7-b71f-4425-9d9d-64a1dd678ce7",
+                        "selected": false,
+                        "hidden": false
+                    }
+                ],
+                "slide_time": 1000000,
+                "playback_behavior": "pause_unpause",
+                "playback_mode": "random"
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "SlideShow.PlayPause": [],
+                "SlideShow.Restart": [],
+                "SlideShow.Stop": [],
+                "SlideShow.NextSlide": [],
+                "SlideShow.PreviousSlide": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "intermission",
+            "uuid": "b2ec8b0c-e124-4f5d-b88b-516c7b029037",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/intermission.jpg",
+                "unload": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Bob's Burgers",
+            "uuid": "891324d4-230f-4268-9a87-4b7f8d1514e7",
+            "id": "image_source",
+            "versioned_id": "image_source",
+            "settings": {
+                "file": "@HOME@/dotfiles/meeting_backgrounds/Bobs-Burgers-Fast-Food-Restaurant-61-78394228.png",
+                "unload": true,
+                "linear_alpha": true
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {},
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "private_settings": {}
+        },
+        {
+            "prev_ver": 553648129,
+            "name": "Scene",
+            "uuid": "cc759116-fe07-4ad4-9701-5ad8e987ca1e",
+            "id": "scene",
+            "versioned_id": "scene",
+            "settings": {
+                "id_counter": 11,
+                "custom_size": false,
+                "items": [
+                    {
+                        "name": "Incredibles House",
+                        "source_uuid": "2c246b31-aa07-41ba-b621-35a2c3352521",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 4,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Philmont Trees Cimmaron New Mexico",
+                        "source_uuid": "5dfdf2fd-822b-4159-ab23-fd7f9919691f",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 7,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": -362.0,
+                            "y": -1125.0
+                        },
+                        "pos_rel": {
+                            "x": -2.448148250579834,
+                            "y": -3.0833332538604736
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "This is Fine",
+                        "source_uuid": "7af2c293-9ecc-4983-b029-451e3539354b",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 5,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": -172.0,
+                            "y": -3.0
+                        },
+                        "pos_rel": {
+                            "x": -2.0962963104248047,
+                            "y": -1.005555510520935
+                        },
+                        "scale": {
+                            "x": 2.4593749046325684,
+                            "y": 2.459259271621704
+                        },
+                        "scale_rel": {
+                            "x": 2.4593749046325684,
+                            "y": 2.459259271621704
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Hobbit",
+                        "source_uuid": "9ee7ac98-9c1d-4429-96e6-e62bfb6a7130",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 3,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Mario",
+                        "source_uuid": "af183be6-0403-4304-ab4f-6272d0de3111",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 2,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 2.819117546081543,
+                            "y": 2.819843292236328
+                        },
+                        "scale_rel": {
+                            "x": 2.819117546081543,
+                            "y": 2.819843292236328
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "mario kart",
+                        "source_uuid": "d6dae8e7-4138-424b-bc34-2330089a1b50",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 6,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1920.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": 1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": -1.5384615659713745,
+                            "y": 1.5384615659713745
+                        },
+                        "scale_rel": {
+                            "x": -1.5384615659713745,
+                            "y": 1.5384615659713745
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Random Images",
+                        "source_uuid": "9294955d-f6d4-4262-a8e4-2813d30b2159",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 8,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Bob's Burgers",
+                        "source_uuid": "891324d4-230f-4268-9a87-4b7f8d1514e7",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 11,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "scale_rel": {
+                            "x": 1.0,
+                            "y": 1.0
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 300
+                        },
+                        "hide_transition": {
+                            "duration": 300
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "intermission",
+                        "source_uuid": "b2ec8b0c-e124-4f5d-b88b-516c7b029037",
+                        "visible": false,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 9,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "pos_rel": {
+                            "x": -1.7777777910232544,
+                            "y": -1.0
+                        },
+                        "scale": {
+                            "x": 1.5,
+                            "y": 1.5
+                        },
+                        "scale_rel": {
+                            "x": 1.5,
+                            "y": 1.5
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    },
+                    {
+                        "name": "Anker",
+                        "source_uuid": "9ec28f61-8f9e-4974-ace3-e4dd6aae47a1",
+                        "visible": true,
+                        "locked": false,
+                        "rot": 0.0,
+                        "scale_ref": {
+                            "x": 1920.0,
+                            "y": 1080.0
+                        },
+                        "align": 5,
+                        "bounds_type": 0,
+                        "bounds_align": 0,
+                        "bounds_crop": false,
+                        "crop_left": 0,
+                        "crop_top": 0,
+                        "crop_right": 0,
+                        "crop_bottom": 0,
+                        "id": 1,
+                        "group_item_backup": false,
+                        "pos": {
+                            "x": 1677.0,
+                            "y": 140.0
+                        },
+                        "pos_rel": {
+                            "x": 1.3277777433395386,
+                            "y": -0.7407407760620117
+                        },
+                        "scale": {
+                            "x": -1.0630861520767212,
+                            "y": 1.063348412513733
+                        },
+                        "scale_rel": {
+                            "x": -1.0630861520767212,
+                            "y": 1.063348412513733
+                        },
+                        "bounds": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "bounds_rel": {
+                            "x": 0.0,
+                            "y": 0.0
+                        },
+                        "scale_filter": "disable",
+                        "blend_method": "default",
+                        "blend_type": "normal",
+                        "show_transition": {
+                            "duration": 0
+                        },
+                        "hide_transition": {
+                            "duration": 0
+                        },
+                        "private_settings": {}
+                    }
+                ]
+            },
+            "mixers": 0,
+            "sync": 0,
+            "flags": 0,
+            "volume": 1.0,
+            "balance": 0.5,
+            "enabled": true,
+            "muted": false,
+            "push-to-mute": false,
+            "push-to-mute-delay": 0,
+            "push-to-talk": false,
+            "push-to-talk-delay": 0,
+            "hotkeys": {
+                "OBSBasic.SelectScene": [],
+                "libobs.show_scene_item.4": [],
+                "libobs.hide_scene_item.4": [],
+                "libobs.show_scene_item.7": [],
+                "libobs.hide_scene_item.7": [],
+                "libobs.show_scene_item.5": [],
+                "libobs.hide_scene_item.5": [],
+                "libobs.show_scene_item.3": [],
+                "libobs.hide_scene_item.3": [],
+                "libobs.show_scene_item.2": [],
+                "libobs.hide_scene_item.2": [],
+                "libobs.show_scene_item.6": [],
+                "libobs.hide_scene_item.6": [],
+                "libobs.show_scene_item.8": [],
+                "libobs.hide_scene_item.8": [],
+                "libobs.show_scene_item.11": [],
+                "libobs.hide_scene_item.11": [],
+                "libobs.show_scene_item.9": [],
+                "libobs.hide_scene_item.9": [],
+                "libobs.show_scene_item.1": [],
+                "libobs.hide_scene_item.1": []
+            },
+            "deinterlace_mode": 0,
+            "deinterlace_field_order": 0,
+            "monitoring_type": 0,
+            "monitoring_enabled": false,
+            "canvas_uuid": "6c69626f-6273-4c00-9d88-c5136d61696e",
+            "private_settings": {}
+        }
+    ],
+    "groups": [],
+    "scene_order": [
+        {
+            "name": "Scene"
+        }
+    ],
+    "current_scene": "Scene",
+    "current_program_scene": "Scene",
+    "canvases": [],
+    "current_transition": "Fade",
+    "transition_duration": 200,
+    "transitions": [],
+    "quick_transitions": [
+        {
+            "name": "Cut",
+            "duration": 300,
+            "hotkeys": [],
+            "id": 1,
+            "fade_to_black": false
+        },
+        {
+            "name": "Fade",
+            "duration": 300,
+            "hotkeys": [],
+            "id": 2,
+            "fade_to_black": false
+        },
+        {
+            "name": "Fade",
+            "duration": 300,
+            "hotkeys": [],
+            "id": 3,
+            "fade_to_black": true
+        }
+    ],
+    "saved_projectors": [],
+    "preview_locked": false,
+    "scaling_enabled": false,
+    "scaling_level": -2,
+    "scaling_off_x": 0.0,
+    "scaling_off_y": 0.0,
+    "virtual-camera": {
+        "type2": 3
+    },
+    "modules": {
+        "scripts-tool": [],
+        "output-timer": {
+            "streamTimerHours": 0,
+            "streamTimerMinutes": 0,
+            "streamTimerSeconds": 30,
+            "recordTimerHours": 0,
+            "recordTimerMinutes": 0,
+            "recordTimerSeconds": 30,
+            "autoStartStreamTimer": false,
+            "autoStartRecordTimer": false,
+            "pauseRecordTimer": true
+        },
+        "auto-scene-switcher": {
+            "interval": 300,
+            "non_matching_scene": "",
+            "switch_if_not_matching": false,
+            "active": false,
+            "switches": []
+        }
+    },
+    "resolution": {
+        "x": 1920,
+        "y": 1080
+    },
+    "migration_resolution": {
+        "x": 1920,
+        "y": 1080
+    },
+    "version": 2
+}

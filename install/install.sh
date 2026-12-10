@@ -626,6 +626,39 @@ colima() {
   fi
 }
 
+# Copies the OBS scene collections and profiles saved by bin/obs-save into OBS, putting this
+# machine's home folder in place of @HOME@. One that already exists in OBS is left alone.
+obs_settings() {
+  local obs="$HOME/Library/Application Support/obs-studio/basic" f d dest
+  if [ "${machine}" != 'Mac' ] || [ ! -d ~/dotfiles/obs ]; then
+    return
+  fi
+
+  logger "Restoring OBS scene collections and profiles..."
+  mkdir -p "$obs/scenes" "$obs/profiles"
+  for f in ~/dotfiles/obs/scenes/*.json; do
+    [ -e "$f" ] || continue
+    dest="$obs/scenes/$(basename "$f")"
+    if [ -e "$dest" ]; then
+      logger "OBS scene collection $(basename "$f" .json) already exists, not overwriting it"
+      continue
+    fi
+    sed "s|@HOME@|$HOME|g" "$f" > "$dest"
+  done
+  for d in ~/dotfiles/obs/profiles/*/; do
+    [ -d "$d" ] || continue
+    dest="$obs/profiles/$(basename "$d")"
+    if [ -e "$dest" ]; then
+      logger "OBS profile $(basename "$d") already exists, not overwriting it"
+      continue
+    fi
+    mkdir -p "$dest"
+    for f in "$d"*; do
+      sed "s|@HOME@|$HOME|g" "$f" > "$dest/$(basename "$f")"
+    done
+  done
+}
+
 
 macos_settings() {
   if [ "${machine}" != 'Mac' ] ; then
@@ -666,6 +699,7 @@ tmux
 gitinstall
 editors
 colima
+obs_settings
 macos_settings
 logger "Done. Open a new terminal so brew, op, and the zsh config are loaded."
 #elixirinstall
